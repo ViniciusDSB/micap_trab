@@ -1,9 +1,9 @@
+// Amanda B. M. P. Ribeiro & Vinicius dos Santos Boldan
+
 #include "config.c"
 #include "def_pinos.h"
+#include "buttons.c"
 #include "stdio.h"
-
-
-// Amanda B. M. P. Ribeiro & Vinicius dos Santos Boldan
 
 #define NOP2() NOP(); NOP(); // nop tem 40ns
 #define NOP4() NOP2(); NOP2();
@@ -28,14 +28,48 @@ void delay_ms(int t) {
 
 #include "glcd.c"
 
-volatile int hour = 15;
-volatile int mins = 04;
-volatile int secs = 55;
+typedef struct{
+	unsigned int h;
+	unsigned int m;
+	unsigned int s;
+} Time;
+
+volatile Time clock = {0, 0, 0};
 
 volatile int temperature = 20;
 
-volatile int alarm = 00;
+volatile Time alarm = {0, 2, 0};
 
+void display_screen( unsigned char curr_screen ){
+	clear_glcd(LEFT);
+	clear_glcd(RIGHT);
+
+	if(curr_screen == '0'){
+		printf_fast_f("\x02    " "%02d:%02d:%02d", clock.h, clock.m, clock.s);
+		printf_fast_f("\x03    " "%02d Celsius", temperature);
+		printf_fast_f("\x04" "Alarm:%02d:%02d", alarm.h, alarm.m);
+	}
+	else if(curr_screen == '1'){
+		printf_fast_f("\x03    " "%02d:%02d:%02d", clock.h, clock.m, clock.s);
+	}
+	else if(curr_screen == '2'){
+		printf_fast_f("\x03    " "%02d Celsius", temperature);
+	}
+	else if(curr_screen == '3'){
+		printf_fast_f("\x03" "Alarm:%02d:%02d", alarm.h, alarm.m);
+	}
+	else if(curr_screen == '4'){
+		printf_fast_f("\x01" "Config page");
+	}
+	else{
+		printf_fast_f("\x01   " "Err:");
+		printf_fast_f("\x03   " "404");
+	}
+
+	delay_ms(1000);
+}
+
+volatile unsigned char curr_page = '0';
 void main(){
 
     Init_Device();
@@ -45,27 +79,26 @@ void main(){
 
 	clear_glcd(LEFT);
 	clear_glcd(RIGHT);	
-	
+
     while(1){
 		
-		secs++;
-		if(secs == 60){
-		    secs = 0;
-		    mins++;
-		    if(mins == 60){
-		        mins = 0;
-		        hour++;
-		        if(hour == 24)
-		            hour = 0;
+		clock.s++;
+		if(clock.s == 60){
+		    clock.s = 0;
+		    clock.m++;
+		    if(clock.m == 60){
+		        clock.m = 0;
+		        clock.h++;
+		        if(clock.h == 24)
+		            clock.h = 0;
 		    }
 		}
 		
-		printf_fast_f("\x02    " "%02d:%02d:%02d", hour, mins, secs);
+		if(valid_tec != NONE_PRESSED){
+            curr_page = valid_tec;
+            valid_tec = NONE_PRESSED;
+        }
+		display_screen(curr_page);
 
-		printf_fast_f("\x03    " "%02d Celsius", temperature);
-
-		printf_fast_f("\x04" "Nxt Alarm: %02d", alarm);
-
-		delay_ms(1000);
 	}
 }

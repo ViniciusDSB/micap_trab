@@ -16,30 +16,48 @@ void Reset_Sources_Init()
 void Timer_Init()
 {
     SFRPAGE   = TIMER01_PAGE;
-    TCON      = 0x04;
-    TMOD      = 0x91;
-    CKCON     = 0x18;
+    TMOD      = 0x01;
+    CKCON     = 0x08;
+    SFRPAGE   = TMR2_PAGE;
+    TMR2CN    = 0x04;
+    TMR2CF    = 0x02;
+    RCAP2L    = 0x3D;
+    RCAP2H    = 0x5D;
+    TMR2L     = 0x3D;
+    TMR2H     = 0x5D;
+}
+
+void ADC_Init()
+{
+    SFRPAGE   = ADC0_PAGE;
+    ADC0CN    = 0x80;
+}
+
+void Voltage_Reference_Init()
+{
+    SFRPAGE   = ADC0_PAGE;
+    REF0CN    = 0x03;
 }
 
 void Port_IO_Init()
 {
-    // P0.0  -  INT1 (Tmr1), Open-Drain, Digital
-    // P0.1  -  Unassigned,  Open-Drain, Digital
-    // P0.2  -  Unassigned,  Open-Drain, Digital
-    // P0.3  -  Unassigned,  Open-Drain, Digital
-    // P0.4  -  Unassigned,  Open-Drain, Digital
-    // P0.5  -  Unassigned,  Open-Drain, Digital
-    // P0.6  -  Unassigned,  Open-Drain, Digital
-    // P0.7  -  Unassigned,  Open-Drain, Digital
+    // P0.0  -  Unassigned,  Push-Pull,  Digital
+    // P0.1  -  Unassigned,  Push-Pull,  Digital
+    // P0.2  -  Unassigned,  Push-Pull,  Digital
+    // P0.3  -  Unassigned,  Push-Pull,  Digital
+    // P0.4  -  Unassigned,  Push-Pull,  Digital
+    // P0.5  -  Unassigned,  Push-Pull,  Digital
+    // P0.6  -  Unassigned,  Push-Pull,  Digital
+    // P0.7  -  Unassigned,  Push-Pull,  Digital
 
-    // P1.0  -  Unassigned,  Push-Pull,  Digital
-    // P1.1  -  Unassigned,  Push-Pull,  Digital
-    // P1.2  -  Unassigned,  Push-Pull,  Digital
-    // P1.3  -  Unassigned,  Push-Pull,  Digital
-    // P1.4  -  Unassigned,  Push-Pull,  Digital
-    // P1.5  -  Unassigned,  Push-Pull,  Digital
-    // P1.6  -  Unassigned,  Push-Pull,  Digital
-    // P1.7  -  Unassigned,  Push-Pull,  Digital
+    // P1.0  -  Unassigned,  Open-Drain, Digital
+    // P1.1  -  Unassigned,  Open-Drain, Digital
+    // P1.2  -  Unassigned,  Open-Drain, Digital
+    // P1.3  -  Unassigned,  Open-Drain, Digital
+    // P1.4  -  Unassigned,  Open-Drain, Digital
+    // P1.5  -  Unassigned,  Open-Drain, Digital
+    // P1.6  -  Unassigned,  Open-Drain, Digital
+    // P1.7  -  Unassigned,  Open-Drain, Digital
 
     // P2.0  -  Unassigned,  Push-Pull,  Digital
     // P2.1  -  Unassigned,  Push-Pull,  Digital
@@ -57,13 +75,12 @@ void Port_IO_Init()
     // P3.4  -  Unassigned,  Push-Pull,  Digital
     // P3.5  -  Unassigned,  Push-Pull,  Digital
     // P3.6  -  Unassigned,  Push-Pull,  Digital
-    // P3.7  -  Unassigned,  Push-Pull,  Digital
+    // P3.7  -  Unassigned,  Open-Drain, Digital
 
     SFRPAGE   = CONFIG_PAGE;
-    P1MDOUT   = 0xFF;
+    P0MDOUT   = 0xFF;
     P2MDOUT   = 0x1F;
-    P3MDOUT   = 0xFF;
-    XBR1      = 0x10;
+    P3MDOUT   = 0x7F;
     XBR2      = 0x40;
 }
 
@@ -79,7 +96,7 @@ void Oscillator_Init()
 
 void Interrupts_Init()
 {
-    IE        = 0x88;
+    IE        = 0xA0;
 }
 
 // Initialization function for device,
@@ -88,6 +105,8 @@ void Init_Device(void)
 {
     Reset_Sources_Init();
     Timer_Init();
+    ADC_Init();
+    Voltage_Reference_Init();
     Port_IO_Init();
     Oscillator_Init();
     Interrupts_Init();
