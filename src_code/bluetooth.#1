@@ -1,0 +1,32 @@
+#define READ 1
+#define WRITE 0
+
+#define MOSTRA_MENU 'm'
+#define LE_P1		'a'
+#define ONOFF_P0_7	'b'
+
+void display_menu(){
+
+    putchar_flag = PUTCHAR_BLT;
+	printf_fast_f("MENU:\n");
+
+	printf_fast_f("a: le P1:\n");
+	printf_fast_f("b: liga/desliga led P0_7\n");
+
+}
+
+volatile unsigned char dado;
+
+void get_char() __interrupt 4 {
+
+	if(RI0 == 1){
+
+		// Flag de recepcao
+		byte_received = 1;
+	
+		dado = SBUF0;
+	
+	} 
+	
+	RI0 = 0;
+}

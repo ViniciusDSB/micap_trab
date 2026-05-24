@@ -1,0 +1,6 @@
+Touch e display funcionam separado
+Touch tem 4 fios, left, rightk top e bottom
+Tem que passar esse sinal para o ADC?
+Como mapear?
+Cada clique tem qual área?
+Configuro algo mais no wizard, ou só uso o sinal lido no ADC?

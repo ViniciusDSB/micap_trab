@@ -1,0 +1,180 @@
+// Amanda B. M. P. Ribeiro & Vinicius dos Santos Boldan
+
+#include "config.c"
+#include "def_pinos.h"
+#include "stdio.h"
+
+#define NOP2() NOP(); NOP(); // nop tem 40ns
+#define NOP4() NOP2(); NOP2();
+#define NOP8() NOP4(); NOP4();
+#define NOP12() NOP8(); NOP4();
+
+
+// void delay_ms(int t) {
+//     
+// 	TMOD |= 0x01;
+// 	TMOD &= 0xFD;
+// 	for(; t>0; t--){
+// 		TR0 = 0;
+// 		TF0 = 0;
+// 		TL0 = 0x58;
+// 		TH0 = 0x9E;
+// 		TR0 = 1;
+// 
+// 		while(TF0 == 0); // Wait overflow
+// 	}
+// 
+// }
+
+void delay_us(unsigned int t){
+
+	TR0 = 0;
+	TF0 = 0;
+	TMOD &= ~0X01;
+	TMOD |= 0x02;
+	TL0 = 231;
+	TH0 = 231;
+	TR0 = 1;
+
+	for(; t>0; t--){
+
+		while(TF0 == 0); // Wait overflow
+		TF0 = 0;
+	}
+
+}
+
+#include "glcd_interface.c"
+#include "serial_usb.c"
+//#include "buttons.c"
+#include "i2c_eeprom_interface.c"
+#include "adc_temperatura_interface.c"
+#include "putchars.c"
+
+typedef struct{
+	unsigned char h;
+	unsigned char m;
+	unsigned char s;
+} Time;
+
+volatile Time clock = {0, 0, 0};
+volatile float temp;
+volatile Time alarm = {9, 2, 1};
+
+// Saves last read time into memory eeprom 
+void store_last_time(){
+
+	// Write new value to mem_addr
+	write_eeprom(EEPROM_SLAVE, 0x04, (int) clock.h);
+	write_eeprom(EEPROM_SLAVE, 0x05, (int) clock.m);
+	write_eeprom(EEPROM_SLAVE, 0x06, (int) clock.s);
+}
+
+// Gets last time from memory
+void get_last_time(){
+    int val;
+    
+    val = read_eeprom(EEPROM_SLAVE, 0x04);
+    if(val >= 0 && val <24) clock.h = (unsigned char)val;
+	else clock.h = 0;
+    
+    val = read_eeprom(EEPROM_SLAVE, 0x05);
+    if(val >= 0 && val <60) clock.m = (unsigned char)val;
+	else clock.m = 0;
+    
+    val = read_eeprom(EEPROM_SLAVE, 0x06);
+    if(val >= 0 && val <60) clock.s = (unsigned char)val;
+	else clock.s = 0;
+}
+
+// Saves alarm to eeprom in addresses 0x01, 0x02 and 0x03 for h, m, s;
+void store_alarm_to_mem(){
+
+	// Write new value to mem_addr
+	write_eeprom(EEPROM_SLAVE, 0x01, (int) alarm.h);
+	write_eeprom(EEPROM_SLAVE, 0x02, (int) alarm.m);
+	write_eeprom(EEPROM_SLAVE, 0x03, (int) alarm.s);
+}
+
+// Get alarm from eeprom, addresses 1, 2 and 3 for h, m, s;
+void get_alarm_from_mem(){
+    int val;
+    
+    val = read_eeprom(EEPROM_SLAVE, 0x01);
+    if(val >= 0) alarm.h = (unsigned char)val;
+    
+    val = read_eeprom(EEPROM_SLAVE, 0x02);
+    if(val >= 0) alarm.m = (unsigned char)val;
+    
+    val = read_eeprom(EEPROM_SLAVE, 0x03);
+    if(val >= 0) alarm.s = (unsigned char)val;
+}
+
+volatile unsigned char curr_screen = '0';
+volatile unsigned char prev_screen = '0';
+//void display_screen();
+
+void main(){
+
+	// 0x08 usada pra mostrar erro
+
+    Init_Device();
+    SFRPAGE = CONFIG_PAGE;
+
+	// Da eeprom
+	SMB0CN &= ~0x40; //Desabilita SMBus 
+	SMB0CN |= 0x40; // Habilita SMBus
+
+	init_glcd();
+	clear_glcd(LEFT);
+	clear_glcd(RIGHT);	
+
+	get_last_time();
+	get_alarm_from_mem();
+
+	printf_fast_f("\x01" "Rodando");
+
+    while(1){
+
+		putchar_flag = PUTCHAR_GLCD;
+		printf_fast_f("\x02" "%02d:%02d:%02d", clock.h, clock.m, clock.s);
+		printf_fast_f("\x03" "%02f Celsius", temp);
+		printf_fast_f("\x04" "Alarm:%02d:%02d", alarm.h, alarm.m);
+
+		clock.s++;
+		if(clock.s == 60){
+		    clock.s = 0;
+		    clock.m++;
+		    if(clock.m == 60){
+		        clock.m = 0;
+		        clock.h++;
+		        if(clock.h == 24)
+		            clock.h = 0;
+		    }
+		}
+		
+		//if(valid_tec != NONE_PRESSED){
+        //    curr_screen = valid_tec;
+        //    valid_tec = NONE_PRESSED;
+		//
+		//	putchar_flag = PUTCHAR_GLCD;
+		//	printf_fast_f("\x07" "tec: %c", curr_screen);
+        //}
+
+		temp = get_temp();
+
+		store_last_time();
+
+		delay_us(100000);
+		delay_us(100000);
+		delay_us(100000);
+		delay_us(100000);
+		delay_us(100000);
+		delay_us(100000);
+		delay_us(100000);
+		delay_us(100000);
+		delay_us(100000);
+		delay_us(100000);
+
+	}
+}
