@@ -2,3 +2,5 @@ src_code/*
 !src_code/**/
 !src_code/**/*.c
 !src_code/**/*.h
+
+notes.txt

@@ -1,3 +1,5 @@
+// This uses the ntire P2 port;
+
 #define CS1  P2_0  // Chip Select 1 (push-pull)
 #define CS2  P2_1  // Chip Select 2 (push-pull)
 #define RS   P2_2  // Register Select (push-pull)
@@ -10,6 +12,8 @@
 #define RIGHT 1
 #define CMD 0
 #define DATA 1
+
+
 //Essa matriz contem dados para montar 96 caracteres (codigos ASCII 32 a 127)  
 __code const char fonte[96][5] = {
     {0x00, 0x00, 0x00, 0x00, 0x00},// (space)
@@ -235,16 +239,14 @@ void clear_glcd(__bit cs){
 }
 
 unsigned int char_count = 0;
-void putchar(unsigned char c){
-    
+void putchar_glcd(unsigned char c){
+
     // 8 caracteres em cada lado (5 pixels de char e 3 de espaco)
     __bit current_side = (char_count <8) ? LEFT : RIGHT;
     
     // Posiciona cursos no inicio do lado esquerdo e direito
-    // Posiciona cursos no inicio do lado esquerdo ou direito
     if(char_count == 0 || char_count == 8)
         conf_y(0, current_side);
-
 
     // Primeiro caractere (\x[n]) diz qual linha/pagina vai escrever
     if(c <= 8){
@@ -266,6 +268,6 @@ void putchar(unsigned char c){
         // Espaco de 3 pixels depois de cada caractere
         write_glcd(0x00, DATA, current_side); write_glcd(0x00, DATA, current_side); write_glcd(0x00, DATA, current_side);
 
-		char_count += 1;
+        char_count += 1;
     }
 }
